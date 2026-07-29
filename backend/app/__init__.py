@@ -1,0 +1,2 @@
+"""GameScope API package."""
+
