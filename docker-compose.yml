@@ -26,6 +26,18 @@ services:
       POSTGRES_HOST: db
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-gamescope}:${POSTGRES_PASSWORD:-gamescope_dev_password}@db:5432/${POSTGRES_DB:-gamescope}
       BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-["http://localhost:3000"]}
+      STEAM_API_KEY: ${STEAM_API_KEY:-}
+      STEAM_STORE_BASE_URL: ${STEAM_STORE_BASE_URL:-https://store.steampowered.com}
+      STEAM_COUNTRY_CODE: ${STEAM_COUNTRY_CODE:-TR}
+      STEAM_PRICE_TIMEOUT_SECONDS: ${STEAM_PRICE_TIMEOUT_SECONDS:-20}
+      STEAM_PRICE_MAX_RETRIES: ${STEAM_PRICE_MAX_RETRIES:-2}
+      STEAM_PRICE_RETRY_DELAY_SECONDS: ${STEAM_PRICE_RETRY_DELAY_SECONDS:-0.5}
+      STEAM_PLAYER_COUNT_BASE_URL: ${STEAM_PLAYER_COUNT_BASE_URL:-https://api.steampowered.com}
+      STEAM_PLAYER_TIMEOUT_SECONDS: ${STEAM_PLAYER_TIMEOUT_SECONDS:-20}
+      STEAM_PLAYER_MAX_RETRIES: ${STEAM_PLAYER_MAX_RETRIES:-2}
+      STEAM_PLAYER_RETRY_DELAY_SECONDS: ${STEAM_PLAYER_RETRY_DELAY_SECONDS:-0.5}
+      PLAYER_COUNT_MIN_INTERVAL_MINUTES: ${PLAYER_COUNT_MIN_INTERVAL_MINUTES:-15}
+      RAWG_API_KEY: ${RAWG_API_KEY:-}
     volumes:
       - ./backend:/app
     ports:
@@ -48,6 +60,7 @@ services:
     env_file: .env.example
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      API_INTERNAL_URL: http://backend:8000
       WATCHPACK_POLLING: "true"
     volumes:
       - ./frontend:/app

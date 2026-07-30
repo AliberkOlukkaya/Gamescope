@@ -1,44 +1,21 @@
-import { ApiStatus } from "@/components/api-status";
+import { DiscoverySections } from "@/components/discovery-sections";
+import { GameFilters } from "@/components/game-filters";
+import { GameGrid } from "@/components/game-grid";
+import { GamePagination } from "@/components/game-pagination";
+import { GameSearch } from "@/components/game-search";
+import { GameSort } from "@/components/game-sort";
+import { SiteHeader } from "@/components/site-header";
+import { EmptyState } from "@/components/states";
+import { getGames } from "@/lib/api";
+import type { GameQuery } from "@/types/game";
 
-export default function Home() {
-  return (
-    <main className="min-h-screen px-6 py-8 sm:px-10 lg:px-16">
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl flex-col">
-        <header className="flex items-center justify-between border-b border-white/10 pb-6">
-          <div className="flex items-center gap-3">
-            <span className="logo-mark">G</span>
-            <span className="font-semibold tracking-tight">GameScope</span>
-          </div>
-          <ApiStatus />
-        </header>
-
-        <section className="flex flex-1 flex-col justify-center py-20">
-          <div className="max-w-3xl">
-            <span className="eyebrow">Platform Foundation</span>
-            <h1 className="mt-7 text-5xl font-semibold leading-[1.05] tracking-[-0.045em] sm:text-7xl">
-              GameScope Intelligence Platform
-            </h1>
-            <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-400 sm:text-xl">
-              Game data, trends, prices and intelligence in one platform.
-            </p>
-          </div>
-
-          <div className="empty-state mt-16">
-            <div className="empty-icon" aria-hidden="true">◇</div>
-            <div>
-              <h2 className="text-lg font-medium text-slate-100">The foundation is ready</h2>
-              <p className="mt-2 max-w-xl leading-7 text-slate-400">
-                No game data is available yet. Data sources and intelligence modules will arrive in the next development phase.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <footer className="border-t border-white/10 py-6 text-sm text-slate-500">
-          GameScope · Foundation release 0.1.0
-        </footer>
-      </div>
-    </main>
-  );
+export default async function Home({ searchParams }: { searchParams: Promise<GameQuery> }) {
+  const query = await searchParams;
+  const result = await getGames({ page: query.page ?? "1", page_size: query.page_size ?? "24", ...query });
+  return <main className="page-shell"><div className="container"><SiteHeader />
+    <section className="hero-intro"><div><span className="eyebrow">176 bin+ oyun, tek katalog</span><h1>Sonraki oyunun burada.</h1><p>Steam kataloğunu gerçek fiyat, oyuncu ve RAWG verileriyle keşfet.</p></div><div className="catalog-stat"><strong>{result.total.toLocaleString("tr-TR")}</strong><span>eşleşen oyun</span></div></section>
+    <DiscoverySections />
+    <section className="catalog" id="catalog"><GameFilters /><div className="catalog-content"><div className="catalog-toolbar"><GameSearch key={String(query.search ?? "")} initialSearch={String(query.search ?? "")} /><GameSort /></div><div className="result-line"><strong>Oyun kataloğu</strong><span>{result.total.toLocaleString("tr-TR")} sonuç</span></div>{result.items.length ? <GameGrid games={result.items} /> : <EmptyState />}<GamePagination page={result.page} pageSize={result.page_size} total={result.total} /></div></section>
+    <footer>GameScope · Gerçek oyun verileriyle keşif</footer>
+  </div></main>;
 }
-
